@@ -12,8 +12,11 @@ function secret(): string | null {
   return v && v.length >= 16 ? v : null;
 }
 
-function sign(studentId: number, key: string): string {
-  return createHmac("sha256", key).update(`hero:${studentId}`).digest("hex");
+function sign(studentId: number, key: string, loginCode: string): string {
+  // Bind sessions to the current credential so rotating it revokes old sessions.
+  return createHmac("sha256", key)
+    .update(`hero:v2:${studentId}:${loginCode}`)
+    .digest("hex");
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -46,19 +49,19 @@ export async function currentHero(): Promise<HeroSession | null> {
   const raw = jar.get(COOKIE)?.value;
   if (!raw) return null;
 
-  const [idPart, sig] = raw.split(".");
+  const [idPart, sig, extra] = raw.split(".");
   const studentId = Number(idPart);
-  if (!Number.isInteger(studentId) || !sig) return null;
-  if (!safeEqual(sig, sign(studentId, key))) return null;
+  if (!Number.isSafeInteger(studentId) || studentId <= 0 || !sig || extra !== undefined) return null;
 
   const supabase = await createClient();
   const { data } = await supabase
     .from("student_accounts")
-    .select("student_id, nickname, is_active, students(full_name, classes(area, stage))")
+    .select("student_id, login_code, nickname, is_active, students(full_name, classes(area, stage))")
     .eq("student_id", studentId)
     .maybeSingle();
 
-  if (!data || !data.is_active) return null;
+  if (!data || !data.is_active || !data.login_code) return null;
+  if (!safeEqual(sig, sign(studentId, key, data.login_code))) return null;
 
   const st = data.students as unknown as {
     full_name: string;
@@ -100,7 +103,7 @@ export async function heroLogin(
   }
 
   const jar = await cookies();
-  jar.set(COOKIE, `${data.student_id}.${sign(data.student_id, key)}`, {
+  jar.set(COOKIE, `${data.student_id}.${sign(data.student_id, key, code)}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
