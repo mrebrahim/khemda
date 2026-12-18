@@ -19,24 +19,15 @@ export type ShopItem = {
   big?: boolean;
 };
 
-export const SHOP: readonly ShopItem[] = [
-  { key: 101, emoji: "🏅", label: "كارت إنجاز", cost: 100 },
-  { key: 102, emoji: "🃏", label: "كروت لاعبين", cost: 150 },
-  { key: 103, emoji: "🧦", label: "جوارب كورة", cost: 200 },
-  { key: 104, emoji: "🥤", label: "زمزمية رياضية", cost: 250 },
-  { key: 105, emoji: "🎒", label: "شنطة جزمة", cost: 350 },
-  { key: 106, emoji: "🧤", label: "قفازات حارس مرمى", cost: 400 },
-  { key: 107, emoji: "⚽", label: "كورة جلد", cost: 500 },
-  { key: 108, emoji: "👕", label: "تيشيرت نادي", cost: 800, big: true },
-  { key: 109, emoji: "👟", label: "كوتشي كورة", cost: 1200, big: true },
-  {
-    key: 110,
-    emoji: "🏆",
-    label: "طقم كامل + تيشيرت باسمك ورقم ١",
-    cost: 1800,
-    big: true,
-  },
-] as const;
+/**
+ * محل الجوايز — فاضي في موسم الميلاد.
+ *
+ * الخدمة قرّرت إن جايزة الموسم ده شارات وألقاب مش هدايا:
+ * الولد اللي يخلّص في أوائل العشرة بياخد لقب دايم جنب اسمه
+ * طول السنة. سيب اللستة فاضية والمحل بيقفل لوحده، ولما تيجي
+ * تشغّله تاني رجّع الصفوف هنا.
+ */
+export const SHOP: readonly ShopItem[] = [] as const;
 
 export function itemOf(key: number): ShopItem | null {
   return SHOP.find((p) => p.key === key) ?? null;

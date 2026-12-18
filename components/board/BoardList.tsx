@@ -16,12 +16,15 @@ export default function BoardList({
   rows,
   meId,
   isServant = false,
+  titles,
 }: {
   rows: Ranked[];
   /** لو الولد داخل بكوده، بطاقته بتتميّز ويقدر يقفز عليها */
   meId: number | null;
   /** الخادم بيقدر يدوس على الولد ويشوف تقرير نقطه */
   isServant?: boolean;
+  /** لقب كل ولد من المواسم اللي فاتت — بيفضل بعد ما النقط تصفّر */
+  titles?: Record<number, { emoji: string; title: string }>;
 }) {
   const [q, setQ] = useState("");
   const term = normalizeArabic(q);
@@ -136,6 +139,15 @@ export default function BoardList({
                       </Link>
                     ) : (
                       s.display_name
+                    )}
+                    {titles?.[s.id] && (
+                      <span
+                        className="mr-1.5 align-middle"
+                        title={titles[s.id].title}
+                        aria-label={titles[s.id].title}
+                      >
+                        {titles[s.id].emoji}
+                      </span>
                     )}
                     {s.isMe && (
                       <span className="mr-1.5 text-[10px] font-bold text-amber-300 align-middle">

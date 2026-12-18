@@ -8,6 +8,7 @@ import { GFX } from "@/lib/assets";
 import InviteCard from "@/components/InviteCard";
 import SeasonRaceCard from "@/components/SeasonRaceCard";
 import BadgesCard from "@/components/BadgesCard";
+import TitlesCard from "@/components/TitlesCard";
 import { inviteState } from "@/lib/referral";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -17,7 +18,7 @@ export default async function HeroHome() {
   const state = await loadHero();
   if (!state) return null;
 
-  const { rank, streak, totalXp, ranks, doneToday, rules, week, prefs, hour, window: win, race, draw, badges } =
+  const { rank, streak, totalXp, ranks, doneToday, rules, week, prefs, hour, window: win, race, draw, badges, titles } =
     state;
 
   // كارت الدعوة: كود دعوة الولد (مش كود دخوله) + هل ينفع يكتب كود حد
@@ -261,6 +262,8 @@ export default async function HeroHome() {
           </span>
         </div>
       </Link>
+
+      <TitlesCard titles={titles} />
 
       <BadgesCard badges={badges} />
 

@@ -29,6 +29,7 @@ export default async function RewardsPage() {
 
   const claimOf = new Map((claims ?? []).map((c) => [c.level, c.status as string]));
   const canBuy = SHOP.filter((p) => p.cost <= totalXp && !claimOf.has(p.key));
+  const shopClosed = SHOP.length === 0;
 
   // طلبات قديمة من قبل المحل — بنعرضها عشان الولد يتابعها
   const legacy = (claims ?? []).filter((c) => !SHOP.some((p) => p.key === c.level));
@@ -51,7 +52,24 @@ export default async function RewardsPage() {
         </p>
       </section>
 
-      <div className="flex items-baseline justify-between gap-2 px-1">
+      {shopClosed && (
+        <section className="b-frame p-5 text-center">
+          <p className="text-4xl" aria-hidden="true">
+            🏛️
+          </p>
+          <p className="font-bold text-white mt-2">جايزة الموسم ده لقب مش هدية</p>
+          <p className="text-sm text-slate-400 mt-2 leading-relaxed">
+            أوائل العشرة آخر الموسم بياخدوا <b className="text-amber-300">لقب دايم</b>{" "}
+            جنب أسمائهم على اللوحة — بيفضل معاهم طول السنة حتى لما النقط
+            تبدأ من أول.
+            <br />
+            وفي الطريق كمان <b className="text-amber-300">الشارات</b>: بتتفتح من
+            اللي بتعمله فعلاً، وشوفها في صفحتك.
+          </p>
+        </section>
+      )}
+
+      <div className={`flex items-baseline justify-between gap-2 px-1 ${shopClosed ? "hidden" : ""}`}>
         <h2 className="sec-title font-bold text-white tracking-wide">المحل</h2>
         <span className="text-[11px] text-slate-400">
           {canBuy.length > 0 ? `${canBuy.length} تقدر تاخدها دلوقتي` : "جمّع نقط الأول"}

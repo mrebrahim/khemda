@@ -16,6 +16,7 @@ import {
 import { daysLeft, type SeasonRace } from "@/lib/board";
 import { drawStandingFor, type DrawStanding } from "@/lib/draws";
 import { badgesFor, type EarnedBadge } from "@/lib/badges";
+import { titlesOf, type SeasonTitle } from "@/lib/titles";
 import { todayISO } from "@/lib/types";
 
 export type HeroState = {
@@ -42,6 +43,8 @@ export type HeroState = {
   draw: DrawStanding | null;
   /** الشارات — محسوبة من اللي عمله، مش متسجّلة */
   badges: EarnedBadge[];
+  /** ألقاب المواسم اللي خلصت — بتفضل طول السنة */
+  titles: SeasonTitle[];
 };
 
 export function missingConfig(): string[] {
@@ -96,9 +99,10 @@ export async function loadHero(): Promise<HeroState | null> {
     .filter((r) => r.is_verified)
     .reduce((n, r) => n + r.xp, 0);
 
-  const [race, draw] = await Promise.all([
+  const [race, draw, titles] = await Promise.all([
     season ? seasonRace(hero.studentId, season, today) : null,
     season ? drawStandingFor(hero.studentId, season.id, totalXp) : null,
+    titlesOf(hero.studentId),
   ]);
 
   return {
@@ -119,6 +123,7 @@ export async function loadHero(): Promise<HeroState | null> {
     race,
     draw,
     badges: badgesFor(counts, streak.longest_streak),
+    titles,
   };
 }
 

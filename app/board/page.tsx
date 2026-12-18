@@ -11,6 +11,7 @@ import {
 } from "@/lib/board";
 import BoardFilters from "@/components/BoardFilters";
 import BoardTabs from "@/components/board/BoardTabs";
+import { topTitles } from "@/lib/titles";
 import BoardList from "@/components/board/BoardList";
 import MyCard from "@/components/board/MyCard";
 import Podium from "@/components/board/Podium";
@@ -55,6 +56,9 @@ export default async function BoardPage({
     currentHero(),
     supabase.auth.getUser(),
   ]);
+
+  // ألقاب المواسم اللي خلصت — بتفضل جنب الاسم بعد ما النقط تصفّر
+  const titleOf = Object.fromEntries(await topTitles());
 
   // الخادم بس هو اللي بيقدر يفتح تفاصيل الولد من اللوحة
   const isServant = Boolean(auth?.user);
@@ -190,7 +194,12 @@ export default async function BoardPage({
                   </span>
                 </div>
 
-                <BoardList rows={ranked} meId={me?.id ?? null} isServant={isServant} />
+                <BoardList
+                  rows={ranked}
+                  meId={me?.id ?? null}
+                  isServant={isServant}
+                  titles={titleOf}
+                />
 
                 <p className="text-center text-slate-400 text-xs mt-7 leading-relaxed">
                   {isYear ? (
