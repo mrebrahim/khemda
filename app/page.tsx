@@ -3,6 +3,7 @@ import NavBar from "@/components/NavBar";
 import { createClient } from "@/lib/supabase/server";
 import { todayISO, formatArabicDate } from "@/lib/types";
 import { servantsGateState } from "@/lib/servants-gate";
+import SeasonAlert from "@/components/SeasonAlert";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,12 @@ export default async function HomePage() {
   const today = todayISO();
   const servantsLocked = (await servantsGateState()) !== "open";
 
-  const [{ count: studentsCount }, { count: servantsCount }] = await Promise.all([
-    supabase.from("students").select("*", { count: "exact", head: true }).eq("is_active", true),
-    supabase.from("servants").select("*", { count: "exact", head: true }).eq("is_active", true),
-  ]);
+  const [{ count: studentsCount }, { count: servantsCount }, { data: season }] =
+    await Promise.all([
+      supabase.from("students").select("*", { count: "exact", head: true }).eq("is_active", true),
+      supabase.from("servants").select("*", { count: "exact", head: true }).eq("is_active", true),
+      supabase.from("seasons").select("name, ends_on").eq("is_active", true).maybeSingle(),
+    ]);
 
   const tiles = [
     {
@@ -179,6 +182,9 @@ export default async function HomePage() {
     <>
       <NavBar title="حضور مدارس الأحد" />
       <main className="max-w-4xl mx-auto px-3 py-5 space-y-4">
+        {season && (
+          <SeasonAlert name={season.name} endsOn={season.ends_on} today={today} />
+        )}
         <p className="text-center text-slate-500 text-sm">
           النهاردة {formatArabicDate(today)}
         </p>
