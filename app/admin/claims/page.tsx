@@ -1,6 +1,6 @@
 import NavBar from "@/components/NavBar";
 import { createClient } from "@/lib/supabase/server";
-import { itemOf, prizeLabel } from "@/lib/prizes";
+import { knownItem, prizeEmoji, prizeLabel } from "@/lib/prizes";
 import { decide } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -61,13 +61,18 @@ export default async function ClaimsPage() {
         {pending.map((c) => (
           <div key={c.id} className="bg-white rounded-2xl border border-amber-300 p-4">
             <div className="flex items-center gap-3">
-              <span className="text-3xl">{itemOf(c.level)?.emoji ?? "🎁"}</span>
+              <span className="text-3xl">{prizeEmoji(c.level)}</span>
               <div className="grow min-w-0">
                 <p className="font-bold text-brand-900">{c.name}</p>
                 <p className="text-xs text-slate-500">{c.label}</p>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  {prizeLabel(c.level)} —{" "}
-                  <span dir="ltr">LEVEL {String(c.level).padStart(2, "0")}</span>
+                <p className="text-sm font-bold text-brand-700 mt-1">
+                  {prizeLabel(c.level)}
+                  {knownItem(c.level) && (
+                    <span className="font-normal text-xs text-slate-400">
+                      {" "}
+                      · دفع {knownItem(c.level)!.cost} XP
+                    </span>
+                  )}
                 </p>
               </div>
             </div>
@@ -98,7 +103,7 @@ export default async function ClaimsPage() {
             <ul className="divide-y divide-slate-100">
               {rest.map((c) => (
                 <li key={c.id} className="px-4 py-2.5 flex items-center gap-3">
-                  <span className="text-xl">{itemOf(c.level)?.emoji ?? "🎁"}</span>
+                  <span className="text-xl">{prizeEmoji(c.level)}</span>
                   <div className="grow min-w-0">
                     <p className="font-bold text-sm truncate">{c.name}</p>
                     <p className="text-[11px] text-slate-400">

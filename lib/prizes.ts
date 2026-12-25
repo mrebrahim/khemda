@@ -29,8 +29,39 @@ export type ShopItem = {
  */
 export const SHOP: readonly ShopItem[] = [] as const;
 
+/**
+ * الهدايا اللي كانت في المحل قبل ما يقفل.
+ *
+ * مش معروضة للشراء — بس الطلبات القديمة متسجّلة برقمها، فلازم
+ * نفضل عارفين الرقم ده كان هدية إيه عشان الخادم يعرف يسلّمها.
+ */
+export const ARCHIVE: readonly ShopItem[] = [
+  { key: 101, emoji: "🏅", label: "كارت إنجاز", cost: 100 },
+  { key: 102, emoji: "🃏", label: "كروت لاعبين", cost: 150 },
+  { key: 103, emoji: "🧦", label: "جوارب كورة", cost: 200 },
+  { key: 104, emoji: "🥤", label: "زمزمية رياضية", cost: 250 },
+  { key: 105, emoji: "🎒", label: "شنطة جزمة", cost: 350 },
+  { key: 106, emoji: "🧤", label: "قفازات حارس مرمى", cost: 400 },
+  { key: 107, emoji: "⚽", label: "كورة جلد", cost: 500 },
+  { key: 108, emoji: "👕", label: "تيشيرت نادي", cost: 800, big: true },
+  { key: 109, emoji: "👟", label: "كوتشي كورة", cost: 1200, big: true },
+  {
+    key: 110,
+    emoji: "🏆",
+    label: "طقم كامل + تيشيرت باسمك ورقم ١",
+    cost: 1800,
+    big: true,
+  },
+] as const;
+
+/** الهدايا المعروضة للشراء دلوقتي بس — الشراء بيعدّي من هنا */
 export function itemOf(key: number): ShopItem | null {
   return SHOP.find((p) => p.key === key) ?? null;
+}
+
+/** أي هدية، معروضة أو مقفولة — للعرض بس، مش للشراء */
+export function knownItem(key: number): ShopItem | null {
+  return itemOf(key) ?? ARCHIVE.find((p) => p.key === key) ?? null;
 }
 
 /** الهدايا القديمة اللي كانت مربوطة بالمستوى — للطلبات المتسجّلة قبل المحل */
@@ -47,7 +78,12 @@ export const LEGACY_PRIZE: Record<number, string> = {
   12: "ساعة ذكية + كأس",
 };
 
-/** اسم الهدية مهما كان مفتاحها — جديد أو قديم */
+/** اسم الهدية مهما كان مفتاحها — جديد أو مقفول أو قديم */
 export function prizeLabel(key: number): string {
-  return itemOf(key)?.label ?? LEGACY_PRIZE[key] ?? `هدية #${key}`;
+  return knownItem(key)?.label ?? LEGACY_PRIZE[key] ?? `هدية #${key}`;
+}
+
+/** إيموچي الهدية — 🎁 لو مش معروفة */
+export function prizeEmoji(key: number): string {
+  return knownItem(key)?.emoji ?? "🎁";
 }
